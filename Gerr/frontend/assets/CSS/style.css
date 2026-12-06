@@ -315,6 +315,7 @@ body.page-login .pw p {
   font-size: 11px;
   color: #ff6b6b;
 }
+html:has(body.page-login) { overflow-x: hidden; }
 
 /* Admin */
 .games-count {
@@ -1755,12 +1756,11 @@ body.page-login .pw p {
     height: 100dvh;
   }
   /* Login */
-  body.page-login h1 {
-    margin-top: 6vh;
-  }
-  body.page-login .lg-clock {
-    right: 20px;
-  }
+  body.page-login h1 { margin-top: 8vh; }
+  body.page-login .lg-clock { top: 12px; right: 16px; font-size: 15px; }
+  body.page-login .users { --cw: min(60vw, 36dvh); --sp: 0.5; width: 100%; overflow: clip; padding-top: 2px; }
+  body.page-login .user .body { padding: 22px 12px 6px; }
+
   /* Admin */
   .ad-mini {
     padding: 6px 4px;
