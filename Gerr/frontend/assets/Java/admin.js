@@ -48,17 +48,27 @@
     saveBtn.classList.add("dirty");
   }
 
-  function persist(note) {
+  // Menyimpan seluruh daftar ke database lewat API (PUT ?resource=games)
+  async function persist(note, silent = false) {
+    saveBtn.disabled = true;
     try {
-      localStorage.setItem(GAMES_KEY, JSON.stringify(data));
+      await GerrAPI.request("games", { method: "PUT", data: { games: data } });
     } catch (err) {
-      say("Gagal menyimpan: penyimpanan browser penuh.", true);
+      if (err.status === 401 || err.status === 403) {
+        say("Sesi admin berakhir. Silakan masuk lagi.", true);
+        setTimeout(() => location.replace("login.html"), 1500);
+      } else {
+        say("Gagal menyimpan: " + err.message, true);
+      }
       return false;
+    } finally {
+      saveBtn.disabled = false;
     }
-    if (typeof Notif !== "undefined") Notif.announceChanges(saved, data);
+    if (!silent && typeof Notif !== "undefined") Notif.announceChanges(saved, data);
     saved = data.map((g) => ({ ...g }));
     dirty = false;
     saveBtn.classList.remove("dirty");
+    say(note || "Tersimpan.");
     clearTimeout(msgTimer);
     msgTimer = setTimeout(() => {
       if (!dirty) say("");
@@ -362,7 +372,7 @@
     return u.indexOf("//") !== 0;
   }
 
-  function onSubmit(e) {
+  async function onSubmit(e) {
     e.preventDefault();
     const title = f.title.value.trim();
     const url = f.url.value.trim();
@@ -405,7 +415,7 @@
         ...v,
       });
     }
-    if (persist()) {
+    if (await persist()) {
       closeForm();
       render();
     }
@@ -416,20 +426,31 @@
     persist("Tersimpan. Beranda sudah diperbarui."),
   );
 
-  $("resetBtn").addEventListener("click", () => {
+  $("resetBtn").addEventListener("click", async () => {
     if (!confirm("Kembalikan daftar game ke default?")) return;
-    localStorage.removeItem(GAMES_KEY);
+    const backup = data;
     data = DEFAULT_GAMES.map((g) => ({ ...g, show: true }));
-    saved = data.map((g) => ({ ...g }));
-    dirty = false;
-    saveBtn.classList.remove("dirty");
-    if (typeof Notif !== "undefined")
-      Notif.add({
-        type: "reset",
-        text: "Daftar game dikembalikan ke pengaturan awal",
-      });
-    render();
+    if (await persist("Daftar game dikembalikan ke default.", true)) {
+      if (typeof Notif !== "undefined")
+        Notif.add({
+          type: "reset",
+          text: "Daftar game dikembalikan ke pengaturan awal",
+        });
+      render();
+    } else {
+      data = backup;
+    }
   });
 
   render();
+
+  // pastikan sesi admin masih berlaku di server
+  GerrAPI.request("auth")
+    .then((out) => {
+      if (!out.user || out.user.role !== "admin") {
+        sessionStorage.removeItem(ROLE_KEY);
+        location.replace("login.html");
+      }
+    })
+    .catch((e) => say(e.message, true));
 })();

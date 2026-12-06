@@ -77,8 +77,18 @@
   });
 
   menu.querySelector(".um-out").addEventListener("click", () => {
-    sessionStorage.removeItem("gerr:role");
-    sessionStorage.removeItem("gerr:avatar");
-    location.href = "login.html";
+    const done = () => {
+      sessionStorage.removeItem("gerr:role");
+      sessionStorage.removeItem("gerr:avatar");
+      location.href = "login.html";
+    };
+    // admin: akhiri juga sesi di server (bila API tersedia)
+    if (role === "admin" && window.GerrAPI) {
+      GerrAPI.request("auth", { method: "POST", data: { action: "logout" } })
+        .catch(() => {})
+        .finally(done);
+    } else {
+      done();
+    }
   });
 })();

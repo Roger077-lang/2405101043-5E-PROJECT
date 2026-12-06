@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Login</title>
+    <link rel="stylesheet" href="assets/CSS/style.css?v=2" />
+  </head>
+  <body class="page-login">
+    <div
+      class="hero-bg"
+      style="background-image: url(assets/Foto/Logo.jpeg)"
+    ></div>
+    <div class="hero-fade"></div>
+    <div class="page-dim"></div>
+    <div class="lg-clock" id="clock"></div>
+
+    <h1>Selamat Datang</h1>
+    <p class="sub">Pilih metode Login anda</p>
+    <br />
+
+    <div class="users" id="users">
+      <div class="user add" role="button" tabindex="0" data-role="add">
+        <div class="art"><div class="av plus">+</div></div>
+        <div class="band"><b class="no">1</b></div>
+        <div class="body">
+          <small>Add User</small>
+          <span class="desc">Tambahkan pengguna baru ke perangkat ini.</span>
+        </div>
+        <div class="foot"></div>
+      </div>
+      <div class="user guest sel" role="button" tabindex="0" data-role="guest">
+        <div class="art"><div class="av">G</div></div>
+        <div class="band"><b class="no">2</b></div>
+        <div class="body">
+          <small>Guest</small>
+          <span class="desc">Masuk tanpa password untuk menjelajahi dan memainkan game.</span>
+        </div>
+        <div class="foot"></div>
+      </div>
+      <div class="user admin" role="button" tabindex="0" data-role="admin">
+        <div class="art">
+          <div class="av"><img src="assets/Foto/LogoH.png" alt="" /></div>
+        </div>
+        <div class="band"><b class="no">3</b></div>
+        <div class="body">
+          <small>Admin</small>
+          <span class="desc">Kelola daftar game dan pengaturan. Membutuhkan password.</span>
+          <form class="pw" id="pw" autocomplete="off">
+            <input
+              type="password"
+              id="pass"
+              placeholder="Password admin"
+              aria-label="Password admin"
+            />
+            <p id="err"></p>
+          </form>
+        </div>
+        <div class="foot"></div>
+      </div>
+    </div>
+
+    <script src="assets/Java/api.js"></script>
+    <script src="assets/Java/auth.js"></script>
+  </body>
+</html>

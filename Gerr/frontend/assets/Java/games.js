@@ -73,10 +73,9 @@ const ROLE_KEY = "gerr:role";
 })();
 
 const ALL_GAMES = (() => {
-  try {
-    const saved = JSON.parse(localStorage.getItem(GAMES_KEY));
-    if (Array.isArray(saved)) return saved;
-  } catch (e) {}
+  // Sumber utama: database lewat API (diisi boot.js sebagai window.__GAMES__)
+  if (Array.isArray(window.__GAMES__)) return window.__GAMES__;
+  // Cadangan bila API/database tidak tersedia
   return DEFAULT_GAMES.map((g) => ({ ...g, show: true }));
 })();
 const GAMES = ALL_GAMES;
