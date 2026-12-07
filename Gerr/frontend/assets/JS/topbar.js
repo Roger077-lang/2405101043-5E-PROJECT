@@ -32,7 +32,12 @@
   if (!av || !host) return;
 
   const role = sessionStorage.getItem("gerr:role");
-  const name = role === "admin" ? "Admin" : "Guest";
+  const name =
+    role === "admin"
+      ? "Admin"
+      : role === "user"
+        ? sessionStorage.getItem("gerr:name") || "User"
+        : "Guest";
 
   let pic = null;
   try {
@@ -80,10 +85,11 @@
     const done = () => {
       sessionStorage.removeItem("gerr:role");
       sessionStorage.removeItem("gerr:avatar");
+      sessionStorage.removeItem("gerr:name");
       location.href = "login.html";
     };
     // admin: akhiri juga sesi di server (bila API tersedia)
-    if (role === "admin" && window.GerrAPI) {
+    if (role !== "guest" && window.GerrAPI) {
       GerrAPI.request("auth", { method: "POST", data: { action: "logout" } })
         .catch(() => {})
         .finally(done);

@@ -206,6 +206,9 @@ body.page-login .guest .art {
 body.page-login .add .art {
   background: radial-gradient(circle at 50% 35%, #6d6d74, #3f3f45 80%);
 }
+body.page-login .akun .art {
+  background: radial-gradient(circle at 50% 35%, #b9823a, #5e3b17 80%);
+}
 body.page-login .av {
   width: min(52%, 150px);
   aspect-ratio: 1;
@@ -283,8 +286,13 @@ body.page-login .desc {
   min-height: 4.1em;
   opacity: 0.8;
 }
-body.page-login .admin.sel .desc {
+body.page-login .admin.sel .desc,
+body.page-login .akun.sel .desc {
   display: none;
+}
+body.page-login .av svg {
+  width: 50%;
+  fill: #fff;
 }
 body.page-login .foot {
   margin: 4px 16px 14px;
@@ -309,13 +317,160 @@ body.page-login .pw input {
   border-radius: 14px;
   outline: 0;
 }
+body.page-login .pw input + input {
+  margin-top: 6px;
+}
 body.page-login .pw p {
   min-height: 14px;
   margin-top: 4px;
   font-size: 11px;
   color: #ff6b6b;
 }
-html:has(body.page-login) { overflow-x: hidden; }
+html:has(body.page-login) {
+  overflow-x: hidden;
+}
+
+body.page-register {
+  --rw: min(clamp(280px, 26vw, 310px), 88vw);
+  --ac: #b7b7bd;
+  overflow-y: auto;
+}
+body.page-register .rg-stage {
+  position: relative;
+  left: -6%;
+  display: flex;
+  justify-content: center;
+  width: min(900px, 100%);
+  margin: 18vh 0 24px;
+}
+body.page-register .rg-card,
+body.page-register .rg-back {
+  width: var(--rw);
+  border-radius: 14px;
+}
+body.page-register .rg-card {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #3a3a3d;
+  box-shadow: 0 18px 44px #000a;
+}
+body.page-register .rg-back {
+  /* kartu belakang: logo */
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  bottom: 0;
+  left: 45%;
+  transform: translateX(calc(-70% + var(--rw) * 0.78)) rotate(6deg);
+  transform-origin: 50% 100%;
+  background: #fff url("../Foto/Logo.jpeg") 60% 50% / auto 60% no-repeat;
+  box-shadow: 0 14px 30px #0009;
+}
+body.page-register .art {
+  flex: none;
+  height: calc(var(--rw) * 0.3);
+  background: radial-gradient(circle at 50% 35%, #6d6d74, #3f3f45 80%);
+}
+body.page-register .av {
+  width: auto;
+  height: 90%;
+}
+body.page-register .body {
+  gap: 8px;
+  padding: 26px 16px 4px;
+}
+body.page-register .rg-title {
+  font-size: clamp(17px, calc(var(--rw) * 0.075), 24px);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+body.page-register form {
+  display: grid;
+  gap: 8px;
+  margin-top: 4px;
+}
+body.page-register input {
+  width: 100%;
+  padding: 9px 14px;
+  font:
+    14px "Segoe UI",
+    system-ui,
+    sans-serif;
+  color: #fff;
+  background: #0007;
+  border: 1px solid #fff;
+  border-radius: 14px;
+  outline: 0;
+}
+body.page-register input::placeholder {
+  color: #fff9;
+}
+body.page-register input:focus {
+  box-shadow: 0 0 0 2px #fff4;
+}
+body.page-register .rg-msg {
+  min-height: 14px;
+  font-size: 11px;
+  color: #ff6b6b;
+}
+body.page-register .rg-msg.ok {
+  color: #7ed321;
+}
+body.page-register .rg-btn {
+  padding: 10px;
+  font:
+    700 13px "Segoe UI",
+    system-ui,
+    sans-serif;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #1c1c1e;
+  background: #e9e9ee;
+  border: 0;
+  border-radius: 14px;
+  cursor: pointer;
+}
+body.page-register .rg-btn:hover {
+  background: #fff;
+}
+body.page-register .rg-btn:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+body.page-register .rg-link {
+  text-align: center;
+  font-size: 12px;
+  color: #fff;
+  opacity: 0.75;
+}
+body.page-register .foot {
+  margin-top: 10px;
+}
+
+@media (max-width: 600px) {
+  body.page-register h1 {
+    margin-top: 3vh;
+  }
+  body.page-register .sub {
+    margin-top: 8px;
+  }
+  body.page-register .rg-stage {
+    margin-top: 100px;
+    left: 0%;
+  }
+  body.page-register .rg-back {
+    top: -50px;
+    bottom: auto;
+    height: 430px;
+    transform: translateX(-40%) rotate(-3deg);
+    background-size: auto 40%;
+    background-position: 50% -20px;
+  }
+}
 
 /* Admin */
 .games-count {
@@ -1756,10 +1911,24 @@ html:has(body.page-login) { overflow-x: hidden; }
     height: 100dvh;
   }
   /* Login */
-  body.page-login h1 { margin-top: 8vh; }
-  body.page-login .lg-clock { top: 12px; right: 16px; font-size: 15px; }
-  body.page-login .users { --cw: min(60vw, 36dvh); --sp: 0.5; width: 100%; overflow: clip; padding-top: 2px; }
-  body.page-login .user .body { padding: 22px 12px 6px; }
+  body.page-login h1 {
+    margin-top: 8vh;
+  }
+  body.page-login .lg-clock {
+    top: 12px;
+    right: 16px;
+    font-size: 15px;
+  }
+  body.page-login .users {
+    --cw: min(60vw, 36dvh);
+    --sp: 0.5;
+    width: 100%;
+    overflow: clip;
+    padding-top: 2px;
+  }
+  body.page-login .user .body {
+    padding: 22px 12px 6px;
+  }
 
   /* Admin */
   .ad-mini {

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Registrasi</title>
+    <link rel="stylesheet" href="assets/CSS/style.css?v=6" />
+  </head>
+  <body class="page-login page-register">
+    <div class="hero-bg" style="background-image: url(assets/Foto/Logo.jpeg)"></div>
+    <div class="hero-fade"></div>
+    <div class="page-dim"></div>
+    <div class="lg-clock" id="clock"></div>
+
+    <main class="rg-stage">
+      <div class="rg-back" aria-hidden="true"></div>
+
+      <section class="rg-card">
+        <div class="art"><div class="av" id="rgAv">?</div></div>
+        <div class="band"><b class="no">+</b></div>
+        <div class="body">
+          <h2 class="rg-title">REGISTRASI</h2>
+          <span class="kind">Akun Baru</span>
+
+          <form id="rg" novalidate autocomplete="off">
+            <input id="rgNama" type="text" maxlength="50" placeholder="Nama" aria-label="Nama" autocomplete="name" />
+            <input id="rgUser" type="text" maxlength="30" placeholder="Username" aria-label="Username"
+                   autocomplete="username" autocapitalize="none" spellcheck="false" />
+            <input id="rgPass" type="password" placeholder="Password (min. 8 karakter)" aria-label="Password" autocomplete="new-password" />
+            <input id="rgPass2" type="password" placeholder="Ulangi password" aria-label="Ulangi password" autocomplete="new-password" />
+            <p class="rg-msg" id="rgMsg" role="status"></p>
+            <button class="rg-btn" id="rgBtn" type="submit">Daftar</button>
+            <a class="rg-link" href="login.html">Sudah punya akun? Masuk</a>
+          </form>
+        </div>
+        <div class="foot"></div>
+      </section>
+    </main>
+
+    <script src="assets/JS/api.js"></script>
+    <script src="assets/JS/register.js"></script>
+  </body>
+</html>
