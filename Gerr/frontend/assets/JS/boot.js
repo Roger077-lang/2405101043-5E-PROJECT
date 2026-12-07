@@ -1,7 +1,7 @@
 /* boot.js - mengambil daftar game dari API (JSON), lalu memuat skrip halaman secara berurutan.
    Dipakai di HTML:
-     <script src="assets/Java/api.js"></script>
-     <script src="assets/Java/boot.js" data-scripts="assets/Java/games.js,assets/Java/storage.js,..."></script>
+     <script src="assets/JS/api.js"></script>
+     <script src="assets/JS/boot.js" data-scripts="assets/JS/games.js,assets/JS/storage.js,..."></script>
    Bila API/database tidak tersedia, games.js memakai DEFAULT_GAMES sebagai cadangan. */
 (function () {
   const scripts = (document.currentScript.dataset.scripts || "")

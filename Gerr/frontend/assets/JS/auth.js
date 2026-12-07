@@ -72,7 +72,7 @@ if (document.body.classList.contains("page-login"))
       if (busy) return;
       busy = true;
       err.textContent = "";
-      // password dicek di server (PHP + PostgreSQL), bukan lagi di file JavaScript ini
+      // password dicek di server (PHP + PostgreSQL), bukan lagi di file JSScript ini
       GerrAPI.request("auth", {
         method: "POST",
         data: { action: "login", username: "admin", password: pass.value },
