@@ -149,11 +149,11 @@ body.page-login .sub {
 }
 
 body.page-login .users {
-  --cw: min(clamp(220px, 28vw, 340px), 32vh);
+  --cw: min(clamp(220px, 28vw, 340px), 35vh);
   position: relative;
   width: min(900px, 94vw);
   height: calc(var(--cw) * 1.85);
-  margin-top: 7vh;
+  margin-top: 4vh;
 }
 body.page-login .user {
   --ac: #ffffff;
@@ -329,7 +329,7 @@ body.page-login .pw p {
 html:has(body.page-login) {
   overflow-x: hidden;
 }
-
+/* Register */
 body.page-register {
   --rw: min(clamp(280px, 26vw, 310px), 88vw);
   --ac: #b7b7bd;
@@ -443,33 +443,11 @@ body.page-register .rg-btn:disabled {
 }
 body.page-register .rg-link {
   text-align: center;
-  font-size: 12px;
+  font-size: 15px;
   color: #fff;
-  opacity: 0.75;
 }
 body.page-register .foot {
   margin-top: 10px;
-}
-
-@media (max-width: 600px) {
-  body.page-register h1 {
-    margin-top: 3vh;
-  }
-  body.page-register .sub {
-    margin-top: 8px;
-  }
-  body.page-register .rg-stage {
-    margin-top: 100px;
-    left: 0%;
-  }
-  body.page-register .rg-back {
-    top: -50px;
-    bottom: auto;
-    height: 430px;
-    transform: translateX(-40%) rotate(-3deg);
-    background-size: auto 40%;
-    background-position: 50% -20px;
-  }
 }
 
 /* Admin */
@@ -988,7 +966,7 @@ body.page-register .foot {
 }
 .tabs {
   display: flex;
-  gap: 28px;
+  gap: 22px;
 }
 .tab {
   color: var(--muted);
@@ -1014,6 +992,13 @@ body.page-register .foot {
   font-size: 1.4rem;
   cursor: pointer;
   opacity: 0.85;
+}
+#searchBtn {
+  filter: brightness(0) invert(1);
+  font-size: 25px;
+}
+#notifBtn {
+  font-size: 30px;
 }
 .icon-btn:hover {
   opacity: 1;
@@ -1930,6 +1915,27 @@ body.page-register .foot {
     padding: 22px 12px 6px;
   }
 
+  /* Registrasi */
+  body.page-register h1 {
+    margin-top: 3vh;
+  }
+  body.page-register .sub {
+    margin-top: 8px;
+  }
+  body.page-register .rg-stage {
+    position: fixed;
+    margin-top: 115px;
+    left: 0%;
+  }
+  body.page-register .rg-back {
+    top: -50px;
+    bottom: auto;
+    height: 430px;
+    transform: translateX(-40%) rotate(-3deg);
+    background-size: auto 40%;
+    background-position: 50% -20px;
+  }
+
   /* Admin */
   .ad-mini {
     padding: 6px 4px;
@@ -1969,16 +1975,22 @@ body.page-register .foot {
     padding: 10px 14px;
   }
   .tabs {
-    gap: 16px;
+    gap: 12px;
   }
   .tab {
     font-size: 1rem;
   }
   .top-right {
-    gap: 6px;
+    gap: 2px;
   }
   .icon-btn {
     padding: 8px;
+  }
+  #searchBtn {
+  font-size: 18px;
+  }
+  #notifBtn {
+  font-size: 21px;
   }
   .avatar {
     width: 30px;

@@ -7,6 +7,7 @@
   const tabs = [
     { id: "home", label: "Home", href: "Beranda.html" },
     { id: "games", label: "Games", href: "All%20Games.html" },
+    { id: "history", label: "History", href: "History.html" },
   ];
 
   host.className = "topbar";
@@ -21,8 +22,8 @@
         .join("")}
     </nav>
     <div class="top-right">
-      ${host.dataset.search === "off" ? "" : '<button class="icon-btn" id="searchBtn" type="button" aria-label="Cari">Cari</button>'}
-      <button class="icon-btn" id="notifBtn" type="button" aria-label="Notifikasi">Notiv</button>
+      ${host.dataset.search === "off" ? "" : '<button class="icon-btn" id="searchBtn" type="button" aria-label="Cari">&#128269</button>'}
+      <button class="icon-btn" id="notifBtn" type="button" aria-label="Notifikasi">&#9993</button>
       <div class="avatar" id="avatarBtn"></div>
       <span class="clock" id="clock">--:--</span>
     </div>`;
