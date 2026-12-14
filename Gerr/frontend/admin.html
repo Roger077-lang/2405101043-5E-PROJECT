@@ -17,42 +17,206 @@
     <header id="topbar" data-page="admin" data-search="off"></header>
     <script src="assets/JS/topbar.js"></script>
 
-    <main class="games-page sl-page">
-      
-      <div class="sl">
-        <section class="sl-list">
-          <div class="games-head">
+    <main class="games-page cv-page">
+      <div class="games-head">
         <h1 class="games-title">Kelola Game</h1>
         <span class="games-count" id="adminCount"></span>
+        <label class="cv-search">
+          <input
+            type="search"
+            id="slSearch"
+            placeholder="Cari judul game..."
+            autocomplete="off"
+          />
+        </label>
         <span class="ad-msg" id="adminMsg" role="status"></span>
+        <button
+          class="cv-nav prev"
+          type="button"
+          id="cvPrev"
+          aria-label="Game sebelumnya"
+        >
+          &#8249;
+        </button>
+        <button
+          class="cv-nav next"
+          type="button"
+          id="cvNext"
+          aria-label="Game berikutnya"
+        >
+          &#8250;
+        </button>
       </div>
-          <label class="sl-search">
-            <input
-              type="search"
-              id="slSearch"
-              placeholder="Cari judul game..."
-              autocomplete="off"
-            />
-          </label>
+
+      <div class="cv-wrap">
+        <section class="cv" aria-label="Daftar game">
           <div
-            class="sl-items"
+            class="cv-track"
             id="adminGrid"
             role="listbox"
             aria-label="Daftar game"
           ></div>
-          <div class="ad-bar sl-foot">
-            <button class="sl-add" type="button" id="resetBtn">
-              Reset ke default
+          <p class="games-empty" id="gridEmpty" hidden></p>
+        </section>
+
+        <!-- Panel edit / hapus / simpan: menempel di kanan kartu game terpilih -->
+        <section class="cv-detail" id="slDetail" aria-live="polite">
+          <div class="cv-info" data-need>
+            <div class="cv-headline">
+              <h2 class="sl-title" id="dTitle"></h2>
+              <span class="cv-pill" id="dPill"></span>
+            </div>
+            <p class="sl-tag" id="dTag"></p>
+          </div>
+
+          <label class="ad-switch" data-need>
+            <input type="checkbox" id="dShow" />
+            <span>Tampil di beranda</span>
+          </label>
+
+          <p class="games-empty" id="dEmpty" hidden>
+            Belum ada game yang dipilih.
+          </p>
+
+          <div class="sl-acts">
+            <button
+              class="ad-mini sq"
+              type="button"
+              id="dPrev"
+              data-need
+              title="Geser lebih awal"
+            >
+              &#8592;
             </button>
-            <button class="sl-add" type="button" id="addBtn">
-              + Tambah Game
+            <button
+              class="ad-mini sq"
+              type="button"
+              id="dNext"
+              data-need
+              title="Geser lebih akhir"
+            >
+              &#8594;
+            </button>
+            <button class="sl-editbtn" type="button" id="dEdit" data-need>
+              Edit
+            </button>
+            <button
+              class="ad-mini danger"
+              type="button"
+              id="dDelete"
+              data-need
+              title="Hapus game"
+            >
+              Hapus
+            </button>
+            <button class="sl-save" type="button" id="saveBtn">
+              Simpan perubahan
             </button>
           </div>
         </section>
+      </div>
 
-        <section class="sl-detail" id="slDetail" aria-live="polite"></section>
+      <div class="cv-thumbs" id="cvThumbs" aria-label="Pilih game cepat"></div>
+
+      <div class="ad-bar cv-foot">
+        <button class="sl-add" type="button" id="resetBtn">
+          Reset ke default
+        </button>
+        <button class="sl-add" type="button" id="addBtn">+ Tambah Game</button>
       </div>
     </main>
+
+    <template id="tplCard">
+      <div class="cv-card" tabindex="0" role="option">
+        <span class="cv-spine"></span>
+        <div class="cv-vinyl">
+          <div class="cv-disc"></div>
+          <span class="cv-glare"></span>
+          <span class="cv-hole"></span>
+        </div>
+        <div class="cv-label">
+          <span class="cv-stat"></span>
+          <div class="cv-no"></div>
+          <div class="cv-bar"></div>
+          <div class="cv-note"></div>
+          <div class="cv-deco"></div>
+        </div>
+      </div>
+    </template>
+
+    <template id="tplThumb">
+      <button class="cv-thumb" type="button">
+        <span class="cv-thumb-art"></span>
+        <span class="cv-thumb-name"></span>
+      </button>
+    </template>
+
+    <div class="gd" id="formRoot" aria-hidden="true">
+      <div class="gd-box af-box" role="dialog" aria-modal="true" tabindex="-1">
+        <button class="gd-close" type="button" id="fClose" aria-label="Tutup">
+          &#10005;
+        </button>
+        <div class="gd-body">
+          <h2 class="gd-title" id="fHeading"></h2>
+          <form class="af-form" id="fForm">
+            <label class="af-field">
+              <span>Judul</span>
+              <input
+                class="af-input"
+                id="fTitle"
+                type="text"
+                autocomplete="off"
+              />
+            </label>
+            <label class="af-field">
+              <span>Tagline</span>
+              <input
+                class="af-input"
+                id="fTagline"
+                type="text"
+                autocomplete="off"
+                placeholder="Deskripsi singkat"
+              />
+            </label>
+            <label class="af-field">
+              <span>URL game (kosongkan = coming soon)</span>
+              <input
+                class="af-input"
+                id="fUrl"
+                type="text"
+                autocomplete="off"
+                placeholder="assets/NamaGame/index.html"
+              />
+            </label>
+            <label class="af-field">
+              <span>Ikon (path gambar, opsional)</span>
+              <input
+                class="af-input"
+                id="fIcon"
+                type="text"
+                autocomplete="off"
+                placeholder="assets/Foto/ikon.jpeg"
+              />
+            </label>
+            <label class="af-field">
+              <span>Latar (path gambar, opsional)</span>
+              <input
+                class="af-input"
+                id="fBg"
+                type="text"
+                autocomplete="off"
+                placeholder="assets/Foto/bg.jpeg"
+              />
+            </label>
+            <p class="af-error" id="fError" role="alert"></p>
+            <div class="gd-actions">
+              <button class="gd-play" id="fSubmit" type="submit"></button>
+              <button class="gd-fav" id="fCancel" type="button">Batal</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
 
     <script src="assets/JS/api.js"></script>
     <script

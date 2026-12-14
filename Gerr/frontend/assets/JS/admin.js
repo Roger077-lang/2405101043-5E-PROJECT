@@ -1,3 +1,4 @@
+// Halaman admin. Tampilan (kartu, panel, form) ada di admin.html; file ini hanya mengisi data & logika.
 (function () {
   if (sessionStorage.getItem(ROLE_KEY) !== "admin") {
     location.replace("login.html");
@@ -8,10 +9,11 @@
   const grid = $("adminGrid");
   const countEl = $("adminCount");
   const msgEl = $("adminMsg");
-  const saveBtn = el("button", "sl-save", "Simpan perubahan");
-  saveBtn.type = "button";
-  const listPanel = document.querySelector(".sl-list");
-  const detail = $("slDetail");
+  const saveBtn = $("saveBtn");
+  const heroBg = document.querySelector(".hero-bg");
+  const thumbs = $("cvThumbs");
+  const cardEls = new Map();
+  const prevOff = new Map();
 
   let data = ALL_GAMES.map((g) => ({ ...g }));
   let saved = data.map((g) => ({ ...g }));
@@ -19,24 +21,18 @@
   let query = "";
   let selId = data.length ? data[0].id : null;
   let dirty = false;
-  let firstRender = true;
   let msgTimer = null;
 
   const isShown = (g) => g.show !== false;
+  const current = () => data.find((g) => g.id === selId);
   const visible = () =>
     data.filter(
       (g) =>
         (filter === "all" || (filter === "on") === isShown(g)) &&
         g.title.toLowerCase().includes(query),
     );
-  const cssUrl = (u) => "url(\"" + String(u).replace(/["\\]/g, "") + "\")";
-
-  function el(tag, className, text) {
-    const e = document.createElement(tag);
-    if (className) e.className = className;
-    if (text !== undefined) e.textContent = text;
-    return e;
-  }
+  const cssUrl = (u) => 'url("' + String(u).replace(/["\\]/g, "") + '")';
+  const clone = (tplId) => $(tplId).content.firstElementChild.cloneNode(true);
 
   function say(text, warn) {
     msgEl.textContent = text;
@@ -48,7 +44,22 @@
     saveBtn.classList.add("dirty");
   }
 
-  // Menyimpan seluruh daftar ke database lewat API (PUT ?resource=games)
+  function paint(node, game, src) {
+    if (game.color) {
+      node.style.setProperty("--c1", game.color[0]);
+      node.style.setProperty("--c2", game.color[1]);
+    }
+    if (src) node.style.backgroundImage = cssUrl(src);
+    else node.textContent = game.letter || game.title.charAt(0);
+  }
+
+  function statusOf(g) {
+    if (!isShown(g)) return ["Disembunyikan", "off"];
+    if (!g.url) return ["Segera", "soon"];
+    return ["Tampil", "on"];
+  }
+
+  /* ===== Simpan ke database lewat API (PUT ?resource=games) ===== */
   async function persist(note, silent = false) {
     saveBtn.disabled = true;
     try {
@@ -82,6 +93,7 @@
     e.returnValue = "";
   });
 
+  /* ===== Geser urutan & hapus ===== */
   function move(game, dir) {
     const list = visible();
     const other = list[list.indexOf(game) + dir];
@@ -100,125 +112,114 @@
     render();
   }
 
-  function mini(label, className, title, onClick, disabled) {
-    const b = el("button", "ad-mini " + className, label);
-    b.type = "button";
-    b.title = title;
-    b.disabled = !!disabled;
-    b.addEventListener("click", onClick);
-    return b;
-  }
-
-  function paint(node, game, src) {
-    if (game.color) {
-      node.style.setProperty("--c1", game.color[0]);
-      node.style.setProperty("--c2", game.color[1]);
-    }
-    if (src) node.style.backgroundImage = cssUrl(src);
-    else node.textContent = game.letter || game.title.charAt(0);
-  }
-
-  function statusOf(g) {
-    if (!isShown(g)) return ["Disembunyikan", "off"];
-    if (!g.url) return ["Segera", "soon"];
-    return ["Tampil", "on"];
-  }
-
-  function makeRow(game, i) {
+  /* ===== Kartu CD: game terpilih selalu paling kiri, berputar (loop) ===== */
+  function makeCard(game) {
     const [label, kind] = statusOf(game);
-    const row = el("div", "sl-row " + kind + (game.id === selId ? " sel" : ""));
-    row.style.setProperty("--i", i);
-    row.tabIndex = 0;
-    row.setAttribute("role", "option");
-    row.setAttribute("aria-selected", game.id === selId);
-    row.dataset.id = game.id;
+    const card = clone("tplCard");
+    card.classList.add(kind);
+    if (!isShown(game)) card.classList.add("off");
+    card.dataset.id = game.id;
 
-    const th = el("div", "sl-thumb");
-    paint(th, game, game.icon || game.bg);
-    const txt = el("div", "sl-txt");
-    txt.appendChild(el("div", "sl-name", game.title));
-    txt.appendChild(el("div", "sl-sub", game.tagline || ""));
-    row.append(th, txt, el("span", "sl-pill", label));
+    paint(card.querySelector(".cv-disc"), game, game.icon || game.bg);
+    card.querySelector(".cv-stat").textContent = label;
+    card.querySelector(".cv-no").textContent = "NO. " + String(data.indexOf(game) + 1).padStart(2, "0");
+    card.querySelector(".cv-bar").textContent = game.title;
+    card.querySelector(".cv-note").textContent = game.tagline || "";
 
-    const pick = () => {
-      selId = game.id;
-      render();
-    };
-    row.addEventListener("click", pick);
-    row.addEventListener("dblclick", () => openForm(game));
-    return row;
+    card.addEventListener("click", () => pick(game.id));
+    card.addEventListener("dblclick", () => openForm(game));
+    card.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        openForm(game);
+      }
+    });
+    return card;
   }
 
+  // Posisi tiap kartu = jaraknya dari kartu terpilih (0 = paling kiri). Kartu yang melompat ke sisi lain muncul dengan fade.
+  function layout() {
+    const list = visible();
+    const n = list.length;
+    if (!n) return;
+    const ci = Math.max(0, list.findIndex((g) => g.id === selId));
+    list.forEach((g, k) => {
+      const card = cardEls.get(g.id);
+      if (!card) return;
+      const off = (k - ci + n) % n;
+      const prev = prevOff.get(g.id);
+      const first = prev === undefined;
+      const wrap = !first && n > 2 && Math.abs(off - prev) > 1;
+      if (first || wrap) {
+        card.classList.add("jump");
+        if (wrap) card.style.opacity = 0;
+      }
+      card.style.setProperty("--off", off);
+      const sel = g.id === selId;
+      card.classList.toggle("sel", sel);
+      card.setAttribute("aria-selected", sel);
+      if (first || wrap) {
+        void card.offsetWidth;
+        card.classList.remove("jump");
+        card.style.opacity = "";
+      }
+      prevOff.set(g.id, off);
+    });
+  }
+
+  function updateBg() {
+    const g = current();
+    const src = g && (g.bg || g.icon) ? g.bg || g.icon : DEFAULT_BG;
+    heroBg.style.backgroundImage = cssUrl(src);
+  }
+
+  function renderThumbs(list) {
+    thumbs.replaceChildren(
+      ...list.map((g) => {
+        const b = clone("tplThumb");
+        b.classList.toggle("sel", g.id === selId);
+        paint(b.querySelector(".cv-thumb-art"), g, g.icon || g.bg);
+        b.querySelector(".cv-thumb-name").textContent = g.title;
+        b.addEventListener("click", () => pick(g.id));
+        return b;
+      }),
+    );
+    const cur = thumbs.querySelector(".sel");
+    if (cur) cur.scrollIntoView({ inline: "center", block: "nearest" });
+  }
+
+  /* ===== Panel edit / hapus / simpan (markup ada di admin.html) ===== */
   function renderDetail(list) {
-    const g = data.find((x) => x.id === selId);
-    if (!g) {
-      listPanel.style.setProperty("--cv", "none");
-      const acts0 = el("div", "sl-acts");
-      acts0.appendChild(saveBtn);
-      detail.replaceChildren(
-        el("p", "games-empty", "Pilih game di daftar untuk melihat detailnya."),
-        acts0,
-      );
-      return;
-    }
-    const idx = data.indexOf(g);
+    const g = current();
+    document.querySelectorAll("#slDetail [data-need]").forEach((e) => (e.hidden = !g));
+    $("dEmpty").hidden = !!g;
+    if (!g) return;
+
     const [label, kind] = statusOf(g);
-    const bgSrc = g.bg || g.icon;
-    listPanel.style.setProperty("--cv", bgSrc ? cssUrl(bgSrc) : "none");
-
-    const disc = el("div", "sl-disc" + (isShown(g) ? "" : " dim"));
-    paint(disc, g, g.bg || g.icon);
-    disc.appendChild(el("span", "sl-hole"));
-
-    const info = el("div", "sl-info");
-    info.append(
-      el("h2", "sl-title", g.title),
-      el("p", "sl-tag", g.tagline || ""),
-    );
-    const score = el("div", "sl-score");
-    const sc = el("div", "sl-score-txt");
-    sc.append(el("small", "", "Status"), el("b", "", label));
-    score.append(sc, el("span", "sl-rank " + kind, "#" + (idx + 1)));
-    info.appendChild(score);
-
-    const stats = el("div", "sl-stats");
-    [
-      ["#" + (idx + 1), "URUTAN", ""],
-      [isShown(g) ? "ON" : "OFF", "BERANDA", isShown(g) ? "hot" : ""],
-      [g.url ? "OK" : "\u2014", "LINK", ""],
-    ].forEach(([v, k, c]) => {
-      const s = el("div", "sl-stat");
-      s.append(el("b", "sl-ring " + c, v), el("small", "", k));
-      stats.appendChild(s);
-    });
-    info.appendChild(stats);
-
-    const sw = el("label", "ad-switch");
-    const cb = el("input");
-    cb.type = "checkbox";
-    cb.checked = isShown(g);
-    cb.addEventListener("change", () => {
-      g.show = cb.checked;
-      markDirty();
-      render();
-    });
-    sw.append(cb, el("span", "", "Tampil di beranda"));
-    sw.classList.add("sl-sw");
-
+    $("dTitle").textContent = g.title;
+    $("dTag").textContent = g.tagline || "";
+    $("dPill").textContent = label;
+    $("dPill").className = "cv-pill " + kind;
+    $("dShow").checked = isShown(g);
     const pos = list.indexOf(g);
-    const acts = el("div", "sl-acts");
-    acts.append(
-      mini("\u2190", "sq", "Geser lebih awal", () => move(g, -1), pos <= 0),
-      mini("\u2192", "sq", "Geser lebih akhir", () => move(g, 1), pos === list.length - 1 || pos < 0),
-      mini("Hapus", "danger", "Hapus game", () => remove(g)),
-    );
-    const edit = el("button", "sl-editbtn", "Edit");
-    edit.type = "button";
-    edit.addEventListener("click", () => openForm(g));
-    info.append(edit, sw);
-    acts.appendChild(saveBtn);
+    $("dPrev").disabled = pos <= 0;
+    $("dNext").disabled = pos < 0 || pos === list.length - 1;
+  }
 
-    detail.replaceChildren(disc, info, acts);
+  function pick(id) {
+    selId = id;
+    const list = visible();
+    layout();
+    updateBg();
+    renderThumbs(list);
+    renderDetail(list);
+  }
+
+  function step(d) {
+    const list = visible();
+    if (!list.length) return;
+    const i = list.findIndex((g) => g.id === selId);
+    pick(list[(i + d + list.length) % list.length].id);
   }
 
   function render() {
@@ -226,133 +227,84 @@
     countEl.textContent = list.length + " game";
     if (!list.some((g) => g.id === selId)) selId = list.length ? list[0].id : null;
 
-    if (!list.length) {
-      grid.replaceChildren(
-        el(
-          "p",
-          "games-empty",
-          data.length
-            ? "Tidak ada game yang cocok."
-            : "Belum ada game. Tekan \u201CTambah Game\u201D untuk membuat yang pertama.",
-        ),
-      );
-    } else {
-      grid.replaceChildren(...list.map((g, i) => makeRow(g, i)));
-      const cur = grid.querySelector(".sel");
-      if (cur && !firstRender) cur.scrollIntoView({ block: "nearest" });
-    }
-    firstRender = false;
+    cardEls.clear();
+    prevOff.clear();
+    const empty = $("gridEmpty");
+    empty.hidden = list.length > 0;
+    empty.textContent = data.length
+      ? "Tidak ada game yang cocok."
+      : "Belum ada game. Tekan \u201CTambah Game\u201D untuk membuat yang pertama.";
+    grid.replaceChildren(
+      ...list.map((g) => {
+        const c = makeCard(g);
+        cardEls.set(g.id, c);
+        return c;
+      }),
+    );
+    layout();
+    updateBg();
+    renderThumbs(list);
     renderDetail(list);
   }
+
+  // tombol di panel
+  $("dShow").addEventListener("change", (e) => {
+    const g = current();
+    if (!g) return;
+    g.show = e.target.checked;
+    markDirty();
+    render();
+  });
+  $("dPrev").addEventListener("click", () => current() && move(current(), -1));
+  $("dNext").addEventListener("click", () => current() && move(current(), 1));
+  $("dEdit").addEventListener("click", () => current() && openForm(current()));
+  $("dDelete").addEventListener("click", () => current() && remove(current()));
+  saveBtn.addEventListener("click", () => persist("Tersimpan. Beranda sudah diperbarui."));
 
   $("slSearch").addEventListener("input", (e) => {
     query = e.target.value.trim().toLowerCase();
     render();
   });
 
-  grid.addEventListener("keydown", (e) => {
-    if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+  // Panah kiri/kanan, tombol di sisi carousel, dan geser jari memutar pilihan
+  document.addEventListener("keydown", (e) => {
+    if (e.target.matches("input, textarea")) return;
+    if (e.key === "ArrowRight") step(1);
+    else if (e.key === "ArrowLeft") step(-1);
+    else return;
     e.preventDefault();
-    const list = visible();
-    const i = list.findIndex((g) => g.id === selId) + (e.key === "ArrowDown" ? 1 : -1);
-    if (!list[i]) return;
-    selId = list[i].id;
-    render();
-    const r = grid.querySelector(".sel");
-    if (r) r.focus();
+  });
+  $("cvNext").addEventListener("click", () => step(1));
+  $("cvPrev").addEventListener("click", () => step(-1));
+  let touchX = null;
+  grid.addEventListener("touchstart", (e) => (touchX = e.touches[0].clientX), { passive: true });
+  grid.addEventListener("touchend", (e) => {
+    if (touchX === null) return;
+    const dx = e.changedTouches[0].clientX - touchX;
+    touchX = null;
+    if (Math.abs(dx) > 40) step(dx < 0 ? 1 : -1);
+  });
+  // muat semua gambar latar di awal supaya latar berganti mulus (crossfade)
+  [...new Set(data.map((g) => g.bg || g.icon).filter(Boolean))].forEach((src) => {
+    const img = new Image();
+    img.src = src;
   });
 
-  let formRoot = null,
-    heading,
-    form,
-    errEl,
-    submitBtn,
-    editId = null;
-  const f = {};
-
-  function field(key, label, placeholder) {
-    const wrap = el("label", "af-field");
-    wrap.appendChild(el("span", "", label));
-    const input = el("input", "af-input");
-    input.type = "text";
-    input.autocomplete = "off";
-    if (placeholder) input.placeholder = placeholder;
-    wrap.appendChild(input);
-    f[key] = input;
-    form.appendChild(wrap);
-  }
-
-  function buildForm() {
-    formRoot = el("div", "gd");
-    formRoot.setAttribute("aria-hidden", "true");
-    const box = el("div", "gd-box af-box");
-    box.setAttribute("role", "dialog");
-    box.setAttribute("aria-modal", "true");
-    box.tabIndex = -1;
-
-    const close = el("button", "gd-close", "\u2715");
-    close.type = "button";
-    close.setAttribute("aria-label", "Tutup");
-    close.addEventListener("click", closeForm);
-
-    const body = el("div", "gd-body");
-    heading = el("h2", "gd-title");
-    body.appendChild(heading);
-
-    form = el("form", "af-form");
-    field("title", "Judul");
-    field("tagline", "Tagline", "Deskripsi singkat");
-    field(
-      "url",
-      "URL game (kosongkan = coming soon)",
-      "assets/NamaGame/index.html",
-    );
-    field("icon", "Ikon (path gambar, opsional)", "assets/Foto/ikon.jpeg");
-    field("bg", "Latar (path gambar, opsional)", "assets/Foto/bg.jpeg");
-
-    errEl = el("p", "af-error");
-    errEl.setAttribute("role", "alert");
-    form.appendChild(errEl);
-
-    const actions = el("div", "gd-actions");
-    submitBtn = el("button", "gd-play");
-    submitBtn.type = "submit";
-    const cancel = el("button", "gd-fav", "Batal");
-    cancel.type = "button";
-    cancel.addEventListener("click", closeForm);
-    actions.appendChild(submitBtn);
-    actions.appendChild(cancel);
-    form.appendChild(actions);
-    form.addEventListener("submit", onSubmit);
-
-    body.appendChild(form);
-    box.appendChild(close);
-    box.appendChild(body);
-    formRoot.appendChild(box);
-    document.body.appendChild(formRoot);
-
-    formRoot.addEventListener("click", (e) => {
-      if (e.target === formRoot) closeForm();
-    });
-    formRoot.addEventListener("keydown", (e) => {
-      e.stopPropagation();
-      if (e.key === "Escape") {
-        e.preventDefault();
-        closeForm();
-      }
-    });
-  }
+  /* ===== Form Tambah / Edit (markup ada di admin.html) ===== */
+  const formRoot = $("formRoot");
+  const f = { title: $("fTitle"), tagline: $("fTagline"), url: $("fUrl"), icon: $("fIcon"), bg: $("fBg") };
+  const errEl = $("fError");
+  let editId = null;
 
   function openForm(game) {
-    if (!formRoot) buildForm();
     editId = game ? game.id : null;
     f.title.value = game ? game.title : "";
     f.tagline.value = game && game.tagline ? game.tagline : "";
     f.url.value = game && game.url ? game.url : "";
     f.icon.value = game && game.icon ? game.icon : "";
     f.bg.value = game && game.bg ? game.bg : "";
-    heading.textContent = game ? "Edit Game" : "Tambah Game";
-    submitBtn.textContent = game ? "Simpan Edit" : "Tambah Game";
+    $("fHeading").textContent = game ? "Edit Game" : "Tambah Game";
+    $("fSubmit").textContent = game ? "Simpan Edit" : "Tambah Game";
     errEl.textContent = "";
     formRoot.classList.add("open");
     formRoot.setAttribute("aria-hidden", "false");
@@ -360,10 +312,22 @@
   }
 
   function closeForm() {
-    if (!formRoot) return;
     formRoot.classList.remove("open");
     formRoot.setAttribute("aria-hidden", "true");
   }
+
+  $("fClose").addEventListener("click", closeForm);
+  $("fCancel").addEventListener("click", closeForm);
+  formRoot.addEventListener("click", (e) => {
+    if (e.target === formRoot) closeForm();
+  });
+  formRoot.addEventListener("keydown", (e) => {
+    e.stopPropagation();
+    if (e.key === "Escape") {
+      e.preventDefault();
+      closeForm();
+    }
+  });
 
   function urlOk(u) {
     if (!u) return true;
@@ -372,7 +336,7 @@
     return u.indexOf("//") !== 0;
   }
 
-  async function onSubmit(e) {
+  $("fForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     const title = f.title.value.trim();
     const url = f.url.value.trim();
@@ -419,12 +383,9 @@
       closeForm();
       render();
     }
-  }
+  });
 
   $("addBtn").addEventListener("click", () => openForm(null));
-  saveBtn.addEventListener("click", () =>
-    persist("Tersimpan. Beranda sudah diperbarui."),
-  );
 
   $("resetBtn").addEventListener("click", async () => {
     if (!confirm("Kembalikan daftar game ke default?")) return;
@@ -432,10 +393,7 @@
     data = DEFAULT_GAMES.map((g) => ({ ...g, show: true }));
     if (await persist("Daftar game dikembalikan ke default.", true)) {
       if (typeof Notif !== "undefined")
-        Notif.add({
-          type: "reset",
-          text: "Daftar game dikembalikan ke pengaturan awal",
-        });
+        Notif.add({ type: "reset", text: "Daftar game dikembalikan ke pengaturan awal" });
       render();
     } else {
       data = backup;

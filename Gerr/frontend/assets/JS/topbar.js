@@ -6,8 +6,8 @@
 
   const tabs = [
     { id: "home", label: "Home", href: "Beranda.html" },
-    { id: "games", label: "Games", href: "All%20Games.html" },
     { id: "history", label: "History", href: "History.html" },
+    { id: "games", label: "Games", href: "All%20Games.html" },
   ];
 
   host.className = "topbar";
