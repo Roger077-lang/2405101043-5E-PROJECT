@@ -47,9 +47,9 @@ if (document.body.classList.contains("page-login") && !document.body.classList.c
         }
       });
       layout();
-      const f = fieldsOf(users[cur]);
-      if (f.length) setTimeout(() => f[0].focus(), 0);
-      else if (document.activeElement) document.activeElement.blur();
+      // pindah kartu: tutup keyboard yang masih terbuka, tetapi JANGAN langsung membuka keyboard
+      // di kartu baru. Keyboard baru muncul saat pengguna mengetuk kolom isian sendiri.
+      if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
     }
 
     function saveAvatar(user) {
@@ -64,6 +64,8 @@ if (document.body.classList.contains("page-login") && !document.body.classList.c
     function login(card, username, password, fail) {
       if (busy) return;
       busy = true;
+      const btn = card.querySelector(".pw-btn");
+      if (btn) btn.disabled = true;
       errOf(card).textContent = "";
       // username & password dicek di server (PHP + PostgreSQL, tabel users)
       GerrAPI.request("auth", {
@@ -93,10 +95,11 @@ if (document.body.classList.contains("page-login") && !document.body.classList.c
         })
         .finally(() => {
           busy = false;
+          if (btn) btn.disabled = false;
         });
     }
 
-    function enter() {
+    function enter(fromForm) {
       const card = users[cur];
       const r = role();
       if (r === "guest") {
@@ -111,11 +114,18 @@ if (document.body.classList.contains("page-login") && !document.body.classList.c
       }
       const f = fieldsOf(card);
       if (!f.length) return;
-      if (!card.contains(document.activeElement)) {
+      // tombol Enter di keyboard saat fokus belum di kartu: arahkan ke kolom pertama.
+      // Ketukan tombol "Masuk" (fromForm) langsung mencoba masuk.
+      if (!fromForm && !card.contains(document.activeElement)) {
         f[0].focus();
         return;
       }
       if (r === "admin") {
+        if (!f[0].value) {
+          errOf(card).textContent = "Isi password.";
+          f[0].focus();
+          return;
+        }
         login(card, "admin", f[0].value, "Password salah.");
       } else {
         const name = f[0].value.trim().toLowerCase();
@@ -140,7 +150,7 @@ if (document.body.classList.contains("page-login") && !document.body.classList.c
       if (f)
         f.addEventListener("submit", (e) => {
           e.preventDefault();
-          enter();
+          enter(true);
         });
     });
 
@@ -160,7 +170,7 @@ if (document.body.classList.contains("page-login") && !document.body.classList.c
       if (e.target.matches(".pw input")) {
         if (e.key === "Enter") {
           e.preventDefault();
-          return enter();
+          return enter(true);
         }
         if (e.key === "Escape")
           return pick(users.findIndex((u) => u.dataset.role === "guest"));
