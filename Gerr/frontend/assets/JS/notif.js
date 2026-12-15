@@ -95,6 +95,8 @@ const Notif = (() => {
     const n = unread();
     badge.hidden = n === 0;
     badge.textContent = n > 9 ? "9+" : n;
+    btn.classList.toggle("has-new", n > 0);
+    btn.setAttribute("aria-label", n ? "Notifikasi, " + n + " belum dibaca" : "Notifikasi");
   }
 
   function ago(t) {

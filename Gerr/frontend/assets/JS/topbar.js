@@ -10,6 +10,14 @@
     { id: "games", label: "Games", href: "All%20Games.html" },
   ];
 
+  // Ikon SVG bergaya Lucide: ikut warna teks dan tetap tajam di semua ukuran layar
+  const svg = (paths) =>
+    `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${paths}</svg>`;
+  const ICON_SEARCH = svg('<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>');
+  const ICON_BELL = svg(
+    '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
+  );
+
   host.className = "topbar";
   host.innerHTML = `
 
@@ -22,8 +30,8 @@
         .join("")}
     </nav>
     <div class="top-right">
-      ${host.dataset.search === "off" ? "" : '<button class="icon-btn" id="searchBtn" type="button" aria-label="Cari">&#128269</button>'}
-      <button class="icon-btn" id="notifBtn" type="button" aria-label="Notifikasi">&#9993</button>
+      ${host.dataset.search === "off" ? "" : `<button class="icon-btn" id="searchBtn" type="button" aria-label="Cari" title="Cari">${ICON_SEARCH}</button>`}
+      <button class="icon-btn" id="notifBtn" type="button" aria-label="Notifikasi" title="Notifikasi">${ICON_BELL}</button>
       <div class="avatar" id="avatarBtn"></div>
       <span class="clock" id="clock">--:--</span>
     </div>`;

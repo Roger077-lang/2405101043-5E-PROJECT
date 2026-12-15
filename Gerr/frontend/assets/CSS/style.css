@@ -1449,6 +1449,83 @@ body.page-register .foot {
 .notif-badge[hidden] {
   display: none;
 }
+/* Ikon tombol Cari & Notifikasi (SVG) */
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: 50%;
+  line-height: 0;
+  transition:
+    background 0.2s,
+    opacity 0.2s;
+}
+.icon-btn svg {
+  display: block;
+  width: 24px;
+  height: 24px;
+}
+.icon-btn:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+.icon-btn:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+#searchBtn {
+  filter: none; /* dulu dipakai untuk emoji; SVG sudah putih lewat currentColor */
+}
+.notif-badge {
+  top: 0;
+  right: -2px;
+}
+.icon-btn.has-new svg {
+  transform-origin: 50% 3px; /* lonceng berayun dari bagian atasnya */
+  animation: bellRing 1s ease 0.4s 1;
+}
+@keyframes bellRing {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  15% {
+    transform: rotate(14deg);
+  }
+  30% {
+    transform: rotate(-12deg);
+  }
+  45% {
+    transform: rotate(8deg);
+  }
+  60% {
+    transform: rotate(-5deg);
+  }
+  75% {
+    transform: rotate(2deg);
+  }
+}
+@media (min-width: 701px) {
+  .top-right {
+    gap: 14px;
+  }
+}
+@media (max-width: 700px) {
+  .icon-btn {
+    width: 36px;
+    height: 36px;
+  }
+  .icon-btn svg {
+    width: 22px;
+    height: 22px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .icon-btn.has-new svg {
+    animation: none;
+  }
+}
 
 /* Shelf */
 .shelf {
@@ -1511,9 +1588,6 @@ body.page-register .foot {
 }
 .tile.dark {
   background: rgba(20, 24, 38, 0.9);
-}
-.tile.active {
-  box-shadow: 0 0 0 1.5px #ffffff90;
 }
 
 /* All Games grid */
@@ -1842,7 +1916,7 @@ body.page-register .foot {
   max-width: 560px;
 }
 .game-title {
-  font-size: clamp(2.5rem, 7vw, 5.5rem);
+  font-size: clamp(2.5rem, 7vw, 4rem);
   font-weight: 900;
   letter-spacing: -2px;
   line-height: 1;
@@ -1866,7 +1940,7 @@ body.page-register .foot {
   font-weight: 700;
   cursor: pointer;
   color: #ffffff;
-  background: rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.25);
   backdrop-filter: blur(8px);
   transition:
     background 0.2s,
@@ -2184,7 +2258,7 @@ body.page-register .foot {
     width: 200px;
   }
   .cv-nav {
-    top: 173px;
+    top: 172px;
     margin-top: 0;
     width: 35px;
     height: 35px;
